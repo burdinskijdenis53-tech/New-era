@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Эволюция Технологий</title>
+<style>
+:root{
+  --text:#e9eefb;
+  --muted:#8494b0;
+  --accent:#4cc9f0;
+  --accent2:#a06cff;
+  --gold:#ffce5c;
+  --green:#3ddc97;
+  --red:#ff5d73;
+  --border:rgba(120,160,255,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+  background:#06080e;color:var(--text);overflow:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:-50%;z-index:-1;
+  background:
+    radial-gradient(circle at 28% 28%, rgba(76,201,240,.16), transparent 45%),
+    radial-gradient(circle at 72% 68%, rgba(160,108,255,.16), transparent 45%),
+    radial-gradient(circle at 50% 8%, rgba(61,220,151,.09), transparent 40%);
+  animation:drift 26s ease-in-out infinite alternate;
+}
+@keyframes drift{to{transform:translate(5%,4%) scale(1.12);}}
+
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh;}
+
+/* ---------- HUD ---------- */
+.hud{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;flex-wrap:wrap;
+}
+.hud-item{
+  display:flex;align-items:center;gap:9px;
+  padding:7px 14px;border-radius:13px;
+  background:rgba(20,28,45,.72);
+  border:1px solid var(--border);
+  backdrop-filter:blur(12px);
+}
+.hud-icon{font-size:19px;filter:drop-shadow(0 0 8px rgba(76,201,240,.6));}
+.hud-val{font-size:17px;font-weight:800;letter-spacing:.3px;line-height:1.15;}
+.hud-sub{font-size:11px;color:var(--muted);font-weight:600;}
+.hud-item.era .hud-val{font-size:14px;color:var(--gold);}
+.spacer{flex:1;}
+.icon-btn{
+  width:38px;height:38px;border-radius:11px;border:1px solid var(--border);
+  background:rgba(20,28,45,.72);color:var(--text);font-size:16px;cursor:pointer;
+  transition:.15s;backdrop-filter:blur(12px);
+}
+.icon-btn:hover{background:rgba(40,55,85,.9);}
+
+/* ---------- MAIN ---------- */
+main{
+  flex:1;min-height:0;display:grid;
+  grid-template-columns:340px 1fr;gap:14px;
+  padding:0 14px 14px;
+}
+.panel{
+  background:rgba(16,23,38,.78);
+  border:1px solid var(--border);
+  border-radius:18px;
+  backdrop-filter:blur(14px);
+  box-shadow:0 12px 40px rgba(0,0,0,.45);
+}
+
+/* ---------- CLICK PANEL ---------- */
+.click-panel{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:18px;padding:20px;position:relative;overflow:hidden;
+}
+.click-core{
+  position:relative;width:min(210px,48vw);aspect-ratio:1;border-radius:50%;
+  display:grid;place-items:center;cursor:pointer;user-select:none;
+  background:radial-gradient(circle at 35% 28%, rgba(76,201,240,.4), rgba(160,108,255,.2) 52%, rgba(8,12,22,.95) 100%);
+  border:1px solid rgba(120,180,255,.4);
+  box-shadow:0 0 70px rgba(76,201,240,.28), inset 0 0 50px rgba(76,201,240,.15);
+  transition:transform .08s ease;
+}
+.click-core:active{transform:scale(.94);}
+.click-core::after{
+  content:'';position:absolute;inset:-10px;border-radius:50%;
+  border:1px solid rgba(76,201,240,.35);
+  animation:ring 2.6s ease-out infinite;
+  pointer-events:none;
+}
+@keyframes ring{
+  0%{transform:scale(.92);opacity:.85;}
+  100%{transform:scale(1.22);opacity:0;}
+}
+.core-icon{font-size:56px;filter:drop-shadow(0 0 18px rgba(76,201,240,.8));}
+.core-label{
+  position:absolute;bottom:22%;font-size:13px;font-weight:800;
+  color:var(--accent);text-shadow:0 0 12px rgba(76,201,240,.9);
+}
+.mini-stats{
+  display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
+}
+.mini{
+  padding:7px 12px;border-radius:11px;font-size:11px;font-weight:700;
+  background:rgba(255,255,255,.045);border:1px solid var(--border);
+  color:var(--muted);text-align:center;line-height:1.4;
+}
+.mini b{display:block;color:var(--text);font-size:14px;}
+
+/* ---------- RIGHT PANEL ---------- */
+.right-panel{display:flex;flex-direction:column;min-height:0;overflow:hidden;}
+.tabs{display:flex;gap:6px;padding:12px 12px 0;}
+.tab{
+  flex:1;padding:10px 8px;border-radius:11px;border:1px solid transparent;
+  background:rgba(255,255,255,.03);color:var(--muted);
+  font-size:12.5px;font-weight:700;cursor:pointer;transition:.16s;
+}
+.tab:hover{background:rgba(255,255,255,.07);color:var(--text);}
+.tab.active{
+  background:linear-gradient(135deg,rgba(76,201,240,.22),rgba(160,108,255,.18));
+  border-color:rgba(76,201,240,.4);color:#dff2ff;
+  box-shadow:0 0 20px rgba(76,201,240,.2);
+}
+.tab-content{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px;}
+.tab-content::-webkit-scrollbar{width:8px;}
+.tab-content::-webkit-scrollbar-thumb{background:rgba(120,160,255,.22);border-radius:8px;}
+.tab-content::-webkit-scrollbar-track{background:transparent;}
+
+/* ---------- CARDS ---------- */
+.card{
+  display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+  border:1px solid var(--border);transition:.16s;
+}
+.card:hover{border-color:rgba(120,180,255,.35);transform:translateY(-1px);}
+.card.locked{opacity:.42;}
+.card.done{opacity:.5;filter:grayscale(.5);}
+.card-icon{
+  width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;
+  font-size:20px;border-radius:11px;
+  background:rgba(76,201,240,.1);border:1px solid rgba(76,201,240,.2);
+}
+.card-body{flex:1;min-width:0;}
+.card-title{font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:7px;}
+.count{
+  font-size:11px;padding:1px 7px;border-radius:20px;
+  background:rgba(76,201,240,.16);color:var(--accent);font-weight:800;
+}
+.card-desc{font-size:11px;color:var(--muted);margin-top:2px;font-weight:600;line-height:1.35;}
+.card-cost{font-size:12px;margin-top:3px;font-weight:800;color:var(--gold);}
+.card-cost.no{color:var(--red);}
+.qty{font-size:10px;color:var(--muted);margin-left:4px;font-weight:700;}
+.buy-btn{
+  padding:9px 13px;border-radius:10px;cursor:pointer;white-space:nowrap;
+  border:1px solid rgba(76,201,240,.4);
+  background:linear-gradient(135deg,rgba(76,201,240,.24),rgba(160,108,255,.2));
+  color:#dff2ff;font-weight:800;font-size:11.5px;transition:.15s;
+}
+.buy-btn:hover:not(:disabled){box-shadow:0 0 18px rgba(76,201,240,.4);transform:translateY(-1px);}
+.buy-btn:disabled{opacity:.3;cursor:not-allowed;}
+
+.list-head{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:11px;font-weight:800;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.8px;padding:0 2px 2px;
+}
+.seg{display:flex;gap:4px;}
+.seg button{
+  padding:5px 11px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;
+  border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--muted);
+  transition:.15s;
+}
+.seg button.on{
+  background:rgba(76,201,240,.2);color:var(--accent);
+  border-color:rgba(76,201,240,.5);
+}
+
+/* ---------- ERA / EVOLUTION ---------- */
+.era-card{
+  padding:16px;border-radius:16px;
+  background:linear-gradient(135deg,rgba(255,206,92,.11),rgba(160,108,255,.09));
+  border:1px solid rgba(255,206,92,.28);
+}
+.era-card h3{font-size:16px;display:flex;align-items:center;gap:8px;}
+.era-card p{font-size:11.5px;color:var(--muted);margin-top:5px;font-weight:600;line-height:1.5;}
+.bar{
+  height:7px;border-radius:6px;background:rgba(255,255,255,.07);
+  overflow:hidden;margin-top:9px;
+}
+.bar>i{
+  display:block;height:100%;border-radius:6px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  transition:width .3s ease;box-shadow:0 0 12px rgba(76,201,240,.7);
+}
+.req-row{
+  display:flex;justify-content:space-between;font-size:11px;
+  color:var(--muted);font-weight:700;margin-top:6px;
+}
+.cta{
+  width:100%;padding:12px;border-radius:12px;margin-top:11px;cursor:pointer;
+  font-weight:800;font-size:13px;color:#06121c;border:none;
+  background:linear-gradient(135deg,var(--gold),#ffa23c);
+  box-shadow:0 6px 22px rgba(255,206,92,.3);transition:.16s;
+}
+.cta:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,206,92,.45);}
+.cta:disabled{opacity:.32;cursor:not-allowed;box-shadow:none;}
+.cta.purple{
+  background:linear-gradient(135deg,var(--accent2),#6a3aff);color:#fff;
+  box-shadow:0 6px 22px rgba(160,108,255,.35);
+}
+
+/* ---------- FX ---------- */
+.float{
+  position:fixed;pointer-events:none;font-weight:900;font-size:15px;
+  color:var(--accent);text-shadow:0 0 14px rgba(76,201,240,.9);
+  animation:floatUp .9s cubic-bezier(.2,.7,.3,1) forwards;z-index:999;
+}
+@keyframes floatUp{
+  0%{opacity:1;transform:translate(-50%,0) scale(.85);}
+  100%{opacity:0;transform:translate(-50%,-78px) scale(1.3);}
+}
+#flash{
+  position:fixed;inset:0;pointer-events:none;opacity:0;z-index:900;
+  background:radial-gradient(circle,rgba(255,206,92,.5),transparent 65%);
+}
+#flash.go{animation:flashAnim .8s ease-out;}
+@keyframes flashAnim{0%{opacity:1;}100%{opacity:0;}}
+#toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,120%);
+  padding:12px 22px;border-radius:14px;font-weight:800;font-size:13px;
+  background:rgba(20,30,50,.96);border:1px solid rgba(76,201,240,.45);
+  box-shadow:0 10px 34px rgba(0,0,0,.6);z-index:1000;
+  transition:transform .35s cubic-bezier(.2,.9,.3,1);white-space:nowrap;
+}
+#toast.show{transform:translate(-50%,0);}
+
+/* ---------- MOBILE ---------- */
+@media(max-width:820px){
+  main{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:10px;}
+  .click-panel{flex-direction:row;gap:14px;padding:14px;justify-content:space-around;}
+  .click-core{width:110px;}
+  .core-icon{font-size:34px;}
+  .core-label{bottom:12%;font-size:10px;}
+  .mini-stats{flex-direction:column;gap:5px;flex:1;}
+  .mini{padding:5px 9px;font-size:10px;}
+  .hud-item{padding:6px 11px;}
+  .hud-val{font-size:15px;}
+  .hud-item.era{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hud">
+    <div class="hud-item">
+      <span class="hud-icon">⚡</span>
+      <div><div class="hud-val" id="energyVal">0</div><div class="hud-sub" id="epsVal">+0/с</div></div>
+    </div>
+    <div class="hud-item">
+      <span class="hud-icon">🔬</span>
+      <div><div class="hud-val" id="sciVal">0</div><div class="hud-sub" id="spsVal">+0/с</div></div>
+    </div>
+    <div class="hud-item era">
+      <span class="hud-icon" id="eraIcon">🪨</span>
+      <div><div class="hud-val" id="eraName">Каменный век</div><div class="hud-sub" id="eraBonus">×1.0</div></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="muteBtn" title="Звук">🔊</button>
+  </header>
+
+  <main>
+    <section class="panel click-panel">
+      <div class="click-core" id="clickBtn">
+        <span class="core-icon" id="coreIcon">🔥</span>
+        <span class="core-label" id="clickLabel">+1</span>
+      </div>
+      <div class="mini-stats">
+        <div class="mini">Клик<b id="msClick">+1</b></div>
+        <div class="mini">Всего добыто<b id="msTotal">0</b></div>
+        <div class="mini">Сингулярность<b id="msPrestige">×1.0</b></div>
+      </div>
+    </section>
+
+    <section class="panel right-panel">
+      <div class="tabs">
+        <button class="tab active" data-tab="buildings">🏗️ Здания</button>
+        <button class="tab" data-tab="upgrades">⬆️ Улучшения</button>
+        <button class="tab" data-tab="evolution">🧬 Эволюция</button>
+      </div>
+      <div class="tab-content" id="tabContent"></div>
+    </section>
+  </main>
+</div>
+
+<div id="flash"></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+
+/* =========================================================
+   ДАННЫЕ ИГРЫ
+   ========================================================= */
+const BUILDINGS = [
+  {id:'fire',    name:'Костёр',              icon:'🔥', era:0, cost:15,     mul:1.15, prod:0.5},
+  {id:'tools',   name:'Каменные орудия',     icon:'🪨', era:0, cost:120,    mul:1.15, prod:2.5},
+  {id:'water',   name:'Водяное колесо',      icon:'💧', era:1, cost:1.2e3,  mul:1.15, prod:14},
+  {id:'wind',    name:'Ветряная мельница',   icon:'🌬️', era:1, cost:1.2e4,  mul:1.15, prod:80},
+  {id:'steam',   name:'Паровой двигатель',   icon:'⚙️', era:2, cost:1.2e5,  mul:1.15, prod:480},
+  {id:'power',   name:'Электростанция',      icon:'⚡', era:2, cost:1.5e6,  mul:1.15, prod:3200},
+  {id:'nuclear', name:'Ядерный реактор',     icon:'☢️', era:3, cost:2e7,    mul:1.14, prod:22000},
+  {id:'data',    name:'Дата-центр',          icon:'🖥️', era:3, cost:3e8,    mul:1.14, prod:150000},
+  {id:'quantum', name:'Квантовый компьютер', icon:'🧬', era:4, cost:5e9,    mul:1.13, prod:1.2e6},
+  {id:'orbital', name:'Орбитальная станция', icon:'🛰️', era:4, cost:8e10,   mul:1.13, prod:9e6},
+  {id:'fusion',  name:'Термоядерный реактор',icon:'☀️', era:5, cost:1.5e12, mul:1.12, prod:8e7},
+  {id:'dyson',   name:'Сфера Дайсона',       icon:'🌌', era:5, cost:3e13,   mul:1.12, prod:7e8},
+];
+
+const ERAS = [
+  {name:'Каменный век',        icon:'🪨', cost:{energy:0,     science:0}},
+  {name:'Античность',          icon:'🏛️', cost:{energy:1e3,   science:25}},
+  {name:'Индустриальная эра',  icon:'🏭', cost:{energy:5e4,   science:400}},
+  {name:'Атомная эра',         icon:'⚛️', cost:{energy:3e6,   science:5e3}},
+  {name:'Информационная эра',  icon:'💻', cost:{energy:2e8,   science:6e4}},
+  {name:'Космическая эра',     icon:'🚀', cost:{energy:1.5e10,science:7e5}},
+];
+
+const UPGRADES = [
+  {id:'click', name:'Усиленный клик', icon:'👆', desc:'+2 к базовой силе клика',        base:15, mul:1.9},
+  {id:'prod',  name:'Автоматизация',  icon:'🦾', desc:'+15% ко всему производству',     base:40, mul:2.4},
+  {id:'sci',   name:'Научный метод',  icon:'📚', desc:'+25% к добыче науки',            base:60, mul:2.6},
+];
+
+/* =========================================================
+   СОСТОЯНИЕ
+   ========================================================= */
+const SAVE_KEY = 'techEvolution_v1';
+
+function newGame(){
+  return {
+    energy:0, science:0, totalEnergy:0, era:0,
+    buildings:{}, upgrades:{click:0, prod:0, sci:0},
+    prestige:0, lastSave:Date.now()
+  };
+}
+
+let state = newGame();
+let currentTab = 'buildings';
+let buyAmount = 1;
+let soundOn = true;
+
+/* =========================================================
+   ФОРМАТИРОВАНИЕ ЧИСЕЛ
+   ========================================================= */
+const UNITS = ['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc','UDc','DDc','TDc'];
+function fmt(n){
+  if(!isFinite(n)) return '∞';
+  if(n < 0) return '-' + fmt(-n);
+  if(n < 1000){
+    if(n < 10) return (Math.round(n*10)/10).toString();
+    return Math.floor(n).toString();
+  }
+  let i = 0;
+  while(n >= 1000 && i < UNITS.length-1){ n /= 1000; i++; }
+  if(n >= 1000) return n.toExponential(2).replace('e+','e');
+  return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : n.toFixed(0)) + UNITS[i];
+}
+
+/* =========================================================
+   ФОРМУЛЫ
+   ========================================================= */
+const prestigeMult = () => 1 + state.prestige * 0.10;
+const eraMult      = () => Math.pow(1.5, state.era);
+const prodMult     = () => Math.pow(1.15, state.upgrades.prod) * eraMult() * prestigeMult();
+const sciMult      = () => Math.pow(1.25, state.upgrades.sci)  * eraMult() * prestigeMult();
+
+function energyPerSec(){
+  let raw = 0;
+  for(const b of BUILDINGS) raw += (state.buildings[b.id] || 0) * b.prod;
+  return raw * prodMult();
+}
+
+function sciencePerSec(){
+  return Math.pow(energyPerSec() + 1, 0.45) * sciMult() * 0.6;
+}
+
+function clickPower(){
+  return (1 + state.upgrades.click * 2) * Math.pow(1.5, state.era) * prestigeMult();
+}
+
+function bulkCost(b, n){
+  const count = state.buildings[b.id] || 0;
+  const base = b.cost * Math.pow(b.mul, count);
+  return base * (Math.pow(b.mul, n) - 1) / (b.mul - 1);
+}
+
+function maxAffordable(b){
+  const count = state.buildings[b.id] || 0;
+  const base = b.cost * Math.pow(b.mul, count);
+  const v = Math.log(1 + state.energy * (b.mul - 1) / base) / Math.log(b.mul);
+  return Math.max(0, Math.floor(v));
+}
+
+function upgradeCost(u){
+  return u.base * Math.pow(u.mul, state.upgrades[u.id] || 0);
+}
+
+/* =========================================================
+   ЗВУК
+   ========================================================= */
+let audioCtx = null;
+function beep(freq, dur, type, vol){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type || 'sine';
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.03, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (dur || 0.07));
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + (dur || 0.07));
+  }catch(e){}
+}
+
+/* =========================================================
+   ЭФФЕКТЫ
+   ========================================================= */
+function spawnFloat(x, y, text){
+  const el = document.createElement('div');
+  el.className = 'float';
+  el.textContent = text;
+  el.style.left = x + 'px';
+  el.style.top  = y + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 900);
+}
+
+let toastTimer = null;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function flash(){
+  const f = document.getElementById('flash');
+  f.classList.remove('go');
+  void f.offsetWidth;
+  f.classList.add('go');
+}
+
+/* =========================================================
+   ДЕЙСТВИЯ
+   ========================================================= */
+function doClick(ev){
+  const gain = clickPower();
+  state.energy += gain;
+  state.totalEnergy += gain;
+
+  const rect = document.getElementById('clickBtn').getBoundingClientRect();
+  let x, y;
+  if(ev && ev.clientX){
+    x = ev.clientX; y = ev.clientY;
+  } else {
+    x = rect.left + rect.width/2;
+    y = rect.top + rect.height/2;
+  }
+  spawnFloat(x, y - 20, '+' + fmt(gain));
+  beep(520 + Math.random()*90, 0.055, 'sine', 0.025);
+}
+
+function buyBuilding(id){
+  const b = BUILDINGS.find(x => x.id === id);
+  if(!b) return;
+  let n;
+  if(buyAmount === 'max'){
+    n = maxAffordable(b);
+    if(n < 1) return;
+  } else {
+    n = buyAmount;
+  }
+  const cost = bulkCost(b, n);
+  if(state.energy < cost) return;
+
+  state.energy -= cost;
+  state.buildings[b.id] = (state.buildings[b.id] || 0) + n;
+  beep(330, 0.09, 'triangle', 0.035);
+  renderList();
+}
+
+function buyUpgrade(id){
+  const u = UPGRADES.find(x => x.id === id);
+  if(!u) return;
+  const cost = upgradeCost(u);
+  if(state.science < cost) return;
+
+  state.science -= cost;
+  state.upgrades[u.id] = (state.upgrades[u.id] || 0) + 1;
+  beep(660, 0.11, 'sine', 0.04);
+  renderList();
+}
+
+function advanceEra(){
+  const next = state.era + 1;
+  if(next >= ERAS.length) return;
+  const c = ERAS[next].cost;
+  if(state.energy < c.energy || state.science < c.science) return;
+
+  state.energy -= c.energy;
+  state.science -= c.science;
+  state.era = next;
+
+  flash();
+  beep(440, 0.16, 'sine', 0.05);
+  setTimeout(() => beep(660, 0.16, 'sine', 0.05), 110);
+  setTimeout(() => beep(880, 0.22, 'sine', 0.05), 230);
+  toast('🧬 Новая эра: ' + ERAS[next].name);
+  renderList();
+}
+
+function prestigeGain(){
+  return Math.floor(Math.sqrt(state.totalEnergy / 1e10));
+}
+
+function doPrestige(){
+  const gain = prestigeGain();
+  if(gain < 1) return;
+  if(!confirm('Сингулярность даст +' + gain + ' очков (всего +' + (gain * 10) + '% к производству).\n\nСбросить прогресс и начать заново?')) return;
+
+  const keepPrestige = state.prestige + gain;
+  state = newGame();
+  state.prestige = keepPrestige;
+  currentTab = 'buildings';
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'buildings'));
+  flash();
+  toast('✨ Сингулярность! +' + gain + ' очков');
+  renderList();
+  save();
+}
+
+/* =========================================================
+   РЕНДЕР
+   ========================================================= */
+const el = {
+  energyVal: document.getElementById('energyVal'),
+  epsVal:    document.getElementById('epsVal'),
+  sciVal:    document.getElementById('sciVal'),
+  spsVal:    document.getElementById('spsVal'),
+  eraIcon:   document.getElementById('eraIcon'),
+  eraName:   document.getElementById('eraName'),
+  eraBonus:  document.getElementById('eraBonus'),
+  coreIcon:  document.getElementById('coreIcon'),
+  clickLabel:document.getElementById('clickLabel'),
+  msClick:   document.getElementById('msClick'),
+  msTotal:   document.getElementById('msTotal'),
+  msPrestige:document.getElementById('msPrestige'),
+  tabContent:document.getElementById('tabContent'),
+};
+
+function renderHUD(){
+  el.energyVal.textContent = fmt(state.energy);
+  el.epsVal.textContent    = '+' + fmt(energyPerSec()) + '/с';
+  el.sciVal.textContent    = fmt(state.science);
+  el.spsVal.textContent    = '+' + fmt(sciencePerSec()) + '/с';
+
+  const era = ERAS[state.era];
+  el.eraIcon.textContent  = era.icon;
+  el.eraName.textContent  = era.name;
+  el.eraBonus.textContent = '×' + eraMult().toFixed(1) + ' ко всему';
+
+  el.coreIcon.textContent  = era.icon;
+  el.clickLabel.textContent = '+' + fmt(clickPower());
+  el.msClick.textContent    = '+' + fmt(clickPower());
+  el.msTotal.textContent    = fmt(state.totalEnergy);
+  el.msPrestige.textContent = '×' + prestigeMult().toFixed(1);
+}
+
+function renderBuildings(){
+  let html = `<div class="list-head">
+    <span>Производство</span>
+    <div class="seg">
+      <button data-amt="1"   class="${buyAmount===1?'on':''}">×1</button>
+      <button data-amt="10"  class="${buyAmount===10?'on':''}">×10</button>
+      <button data-amt="max" class="${buyAmount==='max'?'on':''}">MAX</button>
+    </div>
+  </div>`;
+
+  for(const b of BUILDINGS){
+    if(b.era > state.era) continue;
+
+    const count = state.buildings[b.id] || 0;
+    let n = buyAmount === 'max' ? Math.max(1, maxAffordable(b)) : buyAmount;
+    const cost = bulkCost(b, n);
+    const can = state.energy >= cost;
+    const eachProd = b.prod * prodMult();
+    const totalProd = count * eachProd;
+
+    html += `<div class="card">
+      <div class="card-icon">${b.icon}</div>
+      <div class="card-body">
+        <div class="card-title">${b.name}<span class="count">${count}</span></div>
+        <div class="card-desc">+${fmt(eachProd)}/с за шт. · всего +${fmt(totalProd)}/с</div>
+        <div class="card-cost ${can?'':'no'}">⚡ ${fmt(cost)}<span class="qty">×${n}</span></div>
+      </div>
+      <button class="buy-btn" data-buy="${b.id}" ${can?'':'disabled'}>Купить</button>
+    </div>`;
+  }
+
+  // тизер следующей эры
+  const nextB = BUILDINGS.find(b => b.era === state.era + 1);
+  if(nextB){
+    html += `<div class="card locked">
+      <div class="card-icon">🔒</div>
+      <div class="card-body">
+        <div class="card-title">${nextB.name}</div>
+        <div class="card-desc">Откроется в эре «${ERAS[state.era+1].name}»</div>
+      </div>
+    </div>`;
+  }
+
+  el.tabContent.innerHTML = html;
+}
+
+function renderUpgrades(){
+  let html = `<div class="list-head"><span>Лаборатория</span><span>🔬 ${fmt(state.science)}</span></div>`;
+
+  for(const u of UPGRADES){
+    const lvl  = state.upgrades[u.id] || 0;
+    const cost = upgradeCost(u);
+    const can  = state.science >= cost;
+
+    html += `<div class="card">
+      <div class="card-icon">${u.icon}</div>
+      <div class="card-body">
+        <div class="card-title">${u.name}<span class="count">ур. ${lvl}</span></div>
+        <div class="card-desc">${u.desc}</div>
+        <div class="card-cost ${can?'':'no'}">🔬 ${fmt(cost)}</div>
+      </div>
+      <button class="buy-btn" data-upgrade="${u.id}" ${can?'':'disabled'}>Улучшить</button>
+    </div>`;
+  }
+
+  el.tabContent.innerHTML = html;
+}
+
+function renderEvolution(){
+  const era = ERAS[state.era];
+  const next = ERAS[state.era + 1];
+
+  let html = `<div class="era-card">
+    <h3>${era.icon} ${era.name}</h3>
+    <p>Текущий этап развития цивилизации. Бонус эры: <b style="color:var(--gold)">×${eraMult().toFixed(2)}</b> ко всему производству, науке и силе клика.</p>
+  </div>`;
+
+  if(next){
+    const c = next.cost;
+    const eP = Math.min(1, state.energy / c.energy);
+    const sP = Math.min(1, state.science / c.science);
+    const total = (eP + sP) / 2;
+    const can = state.energy >= c.energy && state.science >= c.science;
+
+    html += `<div class="era-card">
+      <h3>${next.icon} ${next.name}</h3>
+      <p>Следующая ступень эволюции. Откроет новые здания и усилит всю цивилизацию.</p>
+      <div class="bar"><i style="width:${(total*100).toFixed(1)}%"></i></div>
+      <div class="req-row"><span>⚡ ${fmt(state.energy)} / ${fmt(c.energy)}</span><span>🔬 ${fmt(state.science)} / ${fmt(c.science)}</span></div>
+      <button class="cta" data-era="1" ${can?'':'disabled'}>🚀 Совершить прорыв</button>
+    </div>`;
+  } else {
+    html += `<div class="era-card">
+      <h3>🏆 Максимальная эра достигнута</h3>
+      <p>Ваша цивилизация покорила космос. Теперь доступна Сингулярность — вечный множитель силы.</p>
+    </div>`;
+  }
+
+  // Престиж
+  const gain = prestigeGain();
+  html += `<div class="era-card">
+    <h3>♾️ Сингулярность</h3>
+    <p>Сбросьте прогресс, чтобы получить постоянный бонус <b style="color:var(--accent2)">+10%</b> к производству за каждое очко. Сейчас: <b style="color:var(--accent2)">${state.prestige}</b> очк. (×${prestigeMult().toFixed(1)})</p>
+    <div class="req-row"><span>Доступно очков</span><span>+${gain}</span></div>
+    <button class="cta purple" data-prestige="1" ${gain>=1?'':'disabled'}>
+      ${gain>=1 ? '✨ Переродиться (+'+gain+')' : 'Нужно больше добытой энергии'}
+    </button>
+  </div>`;
+
+  // Статистика
+  html += `<div class="era-card" style="background:rgba(255,255,255,.03);border-color:var(--border)">
+    <h3>📊 Статистика</h3>
+    <div class="req-row"><span>Всего добыто за забег</span><span>⚡ ${fmt(state.totalEnergy)}</span></div>
+    <div class="req-row"><span>Энергии в секунду</span><span>⚡ ${fmt(energyPerSec())}</span></div>
+    <div class="req-row"><span>Науки в секунду</span><span>🔬 ${fmt(sciencePerSec())}</span></div>
+    <div class="req-row"><span>Зданий построено</span><span>${Object.values(state.buildings).reduce((a,b)=>a+b,0)}</span></div>
+  </div>`;
+
+  el.tabContent.innerHTML = html;
+}
+
+function renderList(){
+  if(currentTab === 'buildings')      renderBuildings();
+  else if(currentTab === 'upgrades')  renderUpgrades();
+  else                                renderEvolution();
+}
+
+/* =========================================================
+   СОБЫТИЯ
+   ========================================================= */
+document.getElementById('clickBtn').addEventListener('pointerdown', doClick);
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    currentTab = tab.dataset.tab;
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
+    renderList();
+  });
+});
+
+el.tabContent.addEventListener('click', e => {
+  const buy = e.target.closest('[data-buy]');
+  if(buy){ buyBuilding(buy.dataset.buy); return; }
+
+  const upg = e.target.closest('[data-upgrade]');
+  if(upg){ buyUpgrade(upg.dataset.upgrade); return; }
+
+  const amt = e.target.closest('[data-amt]');
+  if(amt){
+    buyAmount = amt.dataset.amt === 'max' ? 'max' : parseInt(amt.dataset.amt, 10);
+    renderBuildings();
+    return;
+  }
+
+  const era = e.target.closest('[data-era]');
+  if(era){ advanceEra(); return; }
+
+  const pres = e.target.closest('[data-prestige]');
+  if(pres){ doPrestige(); return; }
+});
+
+document.getElementById('muteBtn').addEventListener('click', e => {
+  soundOn = !soundOn;
+  e.target.textContent = soundOn ? '🔊' : '🔇';
+});
+
+/* =========================================================
+   ИГРОВОЙ ЦИКЛ
+   ========================================================= */
+let lastTime = performance.now();
+let listAcc = 0;
+let saveAcc = 0;
+
+function loop(now){
+  const dt = Math.min((now - lastTime) / 1000, 1);
+  lastTime = now;
+
+  const eps = energyPerSec();
+  const sps = sciencePerSec();
+
+  state.energy      += eps * dt;
+  state.science     += sps * dt;
+  state.totalEnergy += eps * dt;
+
+  renderHUD();
+
+  listAcc += dt;
+  if(listAcc >= 0.12){ listAcc = 0; renderList(); }
+
+  saveAcc += dt;
+  if(saveAcc >= 5){ saveAcc = 0; save(); }
+
+  requestAnimationFrame(loop);
+}
+
+/* =========================================================
+   СОХРАНЕНИЕ
+   ========================================================= */
+function save(){
+  state.lastSave = Date.now();
+  try{
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  }catch(e){}
+}
+
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return;
+    const data = JSON.parse(raw);
+    const base = newGame();
+
+    state = Object.assign(base, data);
+    state.buildings = Object.assign({}, data.buildings || {});
+    state.upgrades  = Object.assign({click:0, prod:0, sci:0}, data.upgrades || {});
+    state.era       = Math.min(data.era || 0, ERAS.length - 1);
+    state.prestige  = data.prestige || 0;
+
+    // офлайн-прогресс (50% эффективности, максимум 8 часов)
+    const elapsed = Math.min((Date.now() - (data.lastSave || Date.now())) / 1000, 8 * 3600);
+    if(elapsed > 60){
+      const eps = energyPerSec();
+      const sps = sciencePerSec();
+      const eGain = eps * elapsed * 0.5;
+      const sGain = sps * elapsed * 0.5;
+      if(eGain > 0){
+        state.energy += eGain;
+        state.totalEnergy += eGain;
+        state.science += sGain;
+        setTimeout(() => toast('💤 Офлайн: +' + fmt(eGain) + ' ⚡ и +' + fmt(sGain) + ' 🔬'), 700);
+      }
+    }
+  }catch(e){ console.warn('Ошибка загрузки', e); }
+}
+
+window.addEventListener('beforeunload', save);
+document.addEventListener('visibilitychange', () => { if(document.hidden) save(); });
+
+/* =========================================================
+   СТАРТ
+   ========================================================= */
+load();
+renderHUD();
+renderList();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
